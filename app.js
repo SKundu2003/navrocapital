@@ -9,6 +9,7 @@ document.addEventListener('DOMContentLoaded', () => {
   initClickToCopy();
   initScrollAnimations();
   initBondsTable();
+  initFdTable();
   initStocksTable();
   initMutualFundsTable();
 });
@@ -53,7 +54,7 @@ function initNavbar() {
 function initWhatsAppLinks() {
   const whatsappIds = [
     'heroWhatsapp', 'whatsappFloat', 'footerWhatsapp',
-    'stickyWhatsapp', 'bondWhatsapp', 'stockWhatsapp',
+    'stickyWhatsapp', 'bondWhatsapp', 'fdWhatsapp', 'stockWhatsapp',
     'mfWhatsapp', 'contactWhatsappCard'
   ];
 
@@ -532,4 +533,81 @@ function updateMFCount(count) {
   if (el) {
     el.textContent = `Showing ${count} fund${count !== 1 ? 's' : ''}`;
   }
+}
+
+
+// ============================================
+// Fixed Deposits
+// ============================================
+function initFdTable() {
+  const grid = document.getElementById('fdGrid');
+  if (!grid) return;
+  const fds = (window.NAVRO_DATA || {}).fixedDeposits || [];
+  renderFdCards(fds, grid);
+
+  // FD page only: page-level WhatsApp buttons send an FD-specific message
+  const fdMsg = encodeURIComponent("Hi Girish, I'm interested in Fixed Deposits. Please share more details.");
+  const fdLink = `https://wa.me/${CONFIG.contact.phone.replace(/\D/g, '')}?text=${fdMsg}`;
+  ['fdWhatsapp', 'whatsappFloat', 'stickyWhatsapp'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.href = fdLink;
+  });
+  updateFdCount(fds.length);
+  ['fdSearch'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.addEventListener(id === 'fdSearch' ? 'input' : 'change', filterFds);
+  });
+}
+
+function fdWhatsappLink(fd) {
+  const msg = `Hi Girish, I'm interested in the ${fd.issuer} Fixed Deposit (up to ${fd.rate} p.a.). Please share more details.`;
+  return `https://wa.me/${CONFIG.contact.phone.replace(/\D/g, '')}?text=${encodeURIComponent(msg)}`;
+}
+
+function renderFdCards(fds, container) {
+  const arrow = '<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>';
+  container.innerHTML = fds.map(fd => {
+    const tag = fd.comingSoon
+      ? '<span class="fd-tag soon">Coming Soon</span>'
+      : (fd.tag ? `<span class="fd-tag ${fd.tag.toLowerCase().includes('popular') ? 'popular' : 'saving'}">${fd.tag}</span>` : '');
+    const action = fd.comingSoon
+      ? `<span class="fd-arrow disabled">${arrow}</span>`
+      : `<a href="${fdWhatsappLink(fd)}" target="_blank" rel="noopener" class="fd-arrow" aria-label="Inquire about ${fd.issuer}">${arrow}</a>`;
+    return `
+      <div class="fd-card${fd.comingSoon ? ' is-soon' : ''}" data-issuance="${fd.issuer.toLowerCase()}" style="background:${fd.bg || '#FBEFC5'}">
+        <div class="fd-top">
+          <div>
+            <span class="fd-upto">up to</span>
+            <div class="fd-rate">${fd.rate}<small>p.a.</small></div>
+            ${tag}
+          </div>
+          ${action}
+        </div>
+        <div class="fd-issuer">
+          <span class="fd-logo">${fd.logo ? `<img src="${fd.logo}" alt="${fd.issuer} logo" loading="lazy">` : `<span class="fd-initials">${fd.issuer.split(' ').filter(w => /^[A-Za-z]/.test(w)).slice(0, 2).map(w => w[0]).join('').toUpperCase()}</span>`}</span>
+          <span class="fd-name">${fd.issuer}</span>
+        </div>
+        <div class="fd-meta">
+          <span><b>Sr. Citizen</b>${fd.seniorRate}</span>
+          <span><b>Min.</b>${fd.minAmount}</span>
+          <span><b>Tenure</b>${fd.tenure}</span>
+        </div>
+      </div>`;
+  }).join('');
+}
+
+function updateFdCount(n) {
+  const el = document.getElementById('fdCount');
+  if (el) el.textContent = `Showing ${n} FD${n === 1 ? '' : 's'}`;
+}
+
+function filterFds() {
+  const term = (document.getElementById('fdSearch')?.value || '').toLowerCase();
+  let visible = 0;
+  document.querySelectorAll('#fdGrid .fd-card').forEach(card => {
+    const show = !term || (card.getAttribute('data-issuance') || '').includes(term);
+    card.style.display = show ? '' : 'none';
+    if (show) visible++;
+  });
+  updateFdCount(visible);
 }
