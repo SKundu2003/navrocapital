@@ -1,4 +1,13 @@
 window.NAVRO_DATA = {
+  // Fixed Deposits (same issuers/rates as the Finzace FD page). Rates are "up to" p.a.
+  // tag: optional label; comingSoon: true disables Inquire; bg = card tile colour
+  "fixedDeposits": [
+    { "sno": 1, "issuer": "Unity Small Finance Bank", "type": "Small Finance Bank", "rate": "6.75%", "seniorRate": "7.25%", "minAmount": "\u20b91,000", "tenure": "1\u20135 yrs", "tag": "Most Popular", "logo": "assets/fd/unity.png", "bg": "#FBEFC5" },
+    { "sno": 2, "issuer": "Suryoday Small Finance Bank", "type": "Small Finance Bank", "rate": "8.20%", "seniorRate": "8.70%", "minAmount": "\u20b91,000", "tenure": "1\u20135 yrs", "tag": "Tax Saving", "logo": "assets/fd/suryoday.png", "bg": "#F8DDCD" },
+    { "sno": 3, "issuer": "Shriram Finance Ltd", "type": "NBFC", "rate": "7.35%", "seniorRate": "7.85%", "minAmount": "\u20b95,000", "tenure": "1\u20135 yrs", "logo": "assets/fd/shriram.png", "bg": "#FBEFC5" },
+    { "sno": 4, "issuer": "Bajaj Finance Ltd", "type": "NBFC", "rate": "6.95%", "seniorRate": "7.20%", "minAmount": "\u20b915,000", "tenure": "1\u20135 yrs", "logo": "assets/fd/bajaj.png", "bg": "#BDD0E4" },
+    { "sno": 5, "issuer": "Mahindra Finance Ltd", "type": "NBFC", "rate": "7.00%", "seniorRate": "7.50%", "minAmount": "\u20b910,000", "tenure": "1\u20135 yrs", "logo": "assets/fd/mahindra.png", "bg": "#FDF6C8" }
+  ],
   "corporateBonds": [
     {
       "sno": 1,
